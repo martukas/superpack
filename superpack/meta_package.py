@@ -25,11 +25,12 @@ class MetaPackage:
         self.type: MetaPackage.Type = MetaPackage.Type.none
         self.check_script: str = ""
         self.install_script: str = ""
+        self.elevate: bool = False
 
     def __repr__(self) -> str:
         return (
             "%s(id=%r, category=%r, installed=%r, type=%r, description=%r, "
-            "check_script=%r, install_script=%r)"
+            "check_script=%r, install_script=%r, elevate=%r)"
             % (
                 self.__class__.__name__,
                 self.id,
@@ -39,6 +40,7 @@ class MetaPackage:
                 self.description,
                 self.check_script,
                 self.install_script,
+                self.elevate,
             )
         )
 
@@ -65,6 +67,8 @@ def from_yaml(data: yaml, template: MetaPackage = MetaPackage()):
         ret.check_script = data["check"]
     if "install" in data:
         ret.install_script = data["install"]
+    if "elevate" in data:
+        ret.elevate = bool(data["elevate"])
     return ret
 
 

@@ -155,6 +155,31 @@ Commands in this field will be run when attempting to install the package. This 
 - snap -> posix
 - winget -> powershell
 
+### elevate
+
+Optional boolean, `false` unless set. When `true`, the package's `install` runs in a separate
+elevated shell, raising a UAC prompt. `check` always runs unelevated, since checks only read.
+
+Windows offers no supported way for a process to drop privileges, so superpack runs as the
+ordinary user and raises only the packages that need administrator rights. This is the Windows
+counterpart of the `sudo` that the "apt" handler already prefixes on posix. Running superpack
+itself elevated is a poor substitute: every child process inherits the elevated token, and
+anything it writes under the user's own profile ends up owned by Administrators, which then
+locks the user out of their own tools.
+
+Only the "powershell" and "winget" types honour this field. The usual reason to set it is a
+machine-scope installer that writes to Program Files or HKLM.
+
+```yaml
+- defaults:
+    type: winget
+    category: dev-admin
+    elevate: true
+  packages:
+    - id: Notepad++.Notepad++
+      descr: Notepad++ text editor
+```
+
 ### sections and defaults
 
 The YAML file may consist of any number of sections, each with a `packages:` array and optionally a `defaults:` definition, which can define a template for all the packages in that section. For example:

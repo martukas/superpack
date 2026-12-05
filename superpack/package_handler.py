@@ -89,18 +89,22 @@ class PowerShellHandler:
     type = MetaPackage.Type.powershell
 
     @staticmethod
-    def run(script: str) -> None:
+    def run(script: str, elevate: bool = False) -> None:
         commands = [
             script,
             "Write-Host ' '",
             "Write-Host -NoNewLine 'Press any key to continue...'",
             "$null = $Host.UI.RawUI.ReadKey('NoEcho,IncludeKeyDown')",
         ]
-        shell_wrapper.run_interactive_pwsh(";".join(commands))
+        joined = ";".join(commands)
+        if elevate:
+            shell_wrapper.run_interactive_pwsh_elevated(joined)
+        else:
+            shell_wrapper.run_interactive_pwsh(joined)
 
     @staticmethod
     def install(package: MetaPackage) -> None:
-        PowerShellHandler.run(package.install_script)
+        PowerShellHandler.run(package.install_script, package.elevate)
 
     @staticmethod
     def check(package: MetaPackage) -> None:
@@ -121,7 +125,7 @@ class WingetHandler:
         script = f"winget install -e --id {package.id}"
         if package.install_script:
             script += "; " + package.install_script
-        PowerShellHandler.run(script)
+        PowerShellHandler.run(script, package.elevate)
 
     @staticmethod
     def check(package: MetaPackage) -> None:
